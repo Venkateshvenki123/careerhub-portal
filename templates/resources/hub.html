@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block meta_title %}Explore Resources | Career Guides &amp; Templates — career/hub{% endblock %}
+{% block meta_description %}A little help, right when you need it. Explore resume templates, interview preparation, technical notes, e-books, Excel resources, and programming guides.{% endblock %}
+{% block og_title %}Explore Resources | career/hub{% endblock %}
+{% block og_description %}Explore useful topics for every step of your career journey.{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+{{ resources_payload|json_script:"careerhub-resources-data" }}
+
+<div id="resources-index-root" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">EXPLORE RESOURCES</p>
+    <h1 class="mt-4 text-4xl font-bold text-white">A little help, right when you need it.</h1>
+    <p class="mt-2 text-sm text-[#A1A1AA]">Explore useful topics for every step of your journey.</p>
+
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <a href="{% url 'resources:section_list' 'interview' %}">Interview Questions</a>
+      <a href="{% url 'resources:section_list' 'resume' %}">ATS Resume Guides</a>
+      <a href="{% url 'resources:section_list' 'guide' %}">Career Playbooks</a>
+      <a href="{% url 'resources:section_list' 'roadmap' %}">Skill Roadmaps</a>
+    </div>
+
+    <div class="mt-6 space-y-2">
+      {% for article in interview_questions %}<a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a>{% endfor %}
+      {% for article in resume_guides %}<a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a>{% endfor %}
+      {% for article in career_guides %}<a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a>{% endfor %}
+      {% for article in roadmaps %}<a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_resources.js' %}"></script>
+{% endblock %}

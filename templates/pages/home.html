@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block meta_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block meta_description %}career/hub — Matte dark career discovery workspace for audited tech jobs, free skill courses, internships, and curated career resources.{% endblock %}
+{% block og_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block og_description %}Build your career, learn new skills, and discover direct tech opportunities on career/hub.{% endblock %}
+{% block twitter_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block twitter_description %}Build your career, learn new skills, and discover direct tech opportunities on career/hub.{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+{{ home_payload|json_script:"careerhub-home-data" }}
+
+<div id="careerhub-root" data-csrf-token="{{ csrf_token }}" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <header class="glass-navbar mx-auto max-w-6xl px-4 pt-4">
+    <div class="flex items-center justify-between rounded-full border border-[#232329] bg-[#0E0E11] px-4 py-2.5">
+      <a href="/" class="nav-brand-title font-mono text-sm font-bold text-white">career<span class="nav-brand-accent text-[#CCFF00]">/</span>hub</a>
+      <div class="flex items-center gap-2">
+        <input type="search" aria-label="Quick search" placeholder="Search..." class="nav-search-input hidden">
+        <button type="button" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" class="nav-control-btn rounded-full border border-[#232329] px-3 py-1 text-xs text-[#A1A1AA]">Menu</button>
+      </div>
+    </div>
+    <nav id="mobile-menu" class="hidden" aria-label="Mobile fallback navigation" hidden>
+      <a href="/jobs/">Jobs</a>
+      <a href="/courses/">Courses</a>
+      <a href="/internships/">Internships</a>
+      <a href="/career-resources/">Resources</a>
+    </nav>
+  </header>
+
+  <section class="mx-auto max-w-7xl px-4 py-16">
+    <p class="hero-eyebrow-pill font-mono text-xs text-[#CCFF00]">[ ALL-IN-ONE CAREER ECOSYSTEM ]</p>
+    <h1 class="hero-headline mt-4 text-4xl font-extrabold text-white">Build Your Career. Learn New Skills. <span class="hero-highlight-text text-[#CCFF00]">Discover Opportunities.</span></h1>
+    <p class="hero-subcopy mt-3 text-sm text-[#A1A1AA]">Audited tech roles, free skill tracks, paid internships, and curated career resources.</p>
+    <div class="mt-4 flex gap-3">
+      <a href="/jobs/" class="rounded-full bg-[#CCFF00] px-5 py-2 text-xs font-bold text-[#050505]">Explore Opportunities</a>
+      <a href="/courses/" class="hero-secondary-btn rounded-full border border-[#232329] px-5 py-2 text-xs text-white">Start Learning</a>
+    </div>
+    <form action="/jobs/" method="get" class="search-dock-container mt-6 flex flex-wrap gap-2">
+      <input type="search" name="q" placeholder="Search roles..." class="search-dock-input rounded-xl border border-[#232329] bg-[#0E0E11] px-4 py-2 text-sm text-white">
+      <span class="search-dock-divider hidden" aria-hidden="true"></span>
+      <select name="category" class="search-dock-select rounded-xl border border-[#232329] bg-[#0E0E11] px-3 py-2 text-sm text-white">
+        <option value="">Explore by Category</option>
+        {% for category in popular_categories %}
+        <option value="{{ category.slug }}">{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="search" name="location" placeholder="Location" class="rounded-xl border border-[#232329] bg-[#0E0E11] px-3 py-2 text-sm text-white">
+      <button type="submit" class="search-dock-submit rounded-full bg-[#CCFF00] px-5 py-2 text-xs font-bold text-[#050505]">Search</button>
+    </form>
+    <div class="mt-4 text-xs text-[#71717A]">
+      <span>Top Hubs:</span>
+      {% for loc in popular_locations %}<span class="hub-chip">{{ loc }}</span> {% endfor %}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-8">
+    <h2>Featured Jobs</h2>
+    {% for job in featured_jobs %}<div><a href="{% url 'jobs:job_detail' job.slug %}">{{ job.title }}</a></div>{% endfor %}
+    <h2>Featured Internships</h2>
+    {% for internship in featured_internships %}<div><a href="{% url 'internships:internship_detail' internship.slug %}">{{ internship.title }}</a></div>{% endfor %}
+    <h2>Featured Courses</h2>
+    {% for course in featured_courses %}<div><a href="{% url 'courses:course_detail' course.slug %}">{{ course.title }}</a></div>{% endfor %}
+    <h2>Career Archive</h2>
+    {% for article in latest_resources %}<div><a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a></div>{% endfor %}
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-8">
+    <h2>Never Miss an Opportunity.</h2>
+    <form action="{% url 'core:newsletter_subscribe' %}" method="post">
+      {% csrf_token %}
+      <input type="email" name="email" required placeholder="you@domain.com">
+      <button type="submit">Subscribe</button>
+    </form>
+  </section>
+
+  <footer class="mx-auto max-w-7xl px-4 py-8 text-xs text-[#71717A]">
+    <a href="{% url 'resources:section_list' section='interview' %}">Interview Prep</a>
+    <a href="{% url 'resources:section_list' section='resume' %}">Resume Guides</a>
+    <a href="{% url 'resources:section_list' section='roadmap' %}">Roadmaps</a>
+    <a href="/portal-admin/">Publisher Portal</a>
+    <p>&copy; {% now "Y" %} CareerHub. All rights reserved.</p>
+  </footer>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_home.js' %}"></script>
+{% endblock %}

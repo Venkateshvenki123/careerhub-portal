@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+{% load i18n static portal_tags %}
+<html lang="{{ LANGUAGE_CODE|default:'en-us' }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% endblock %} | {{ site_title|default:_('Career Portal Admin') }}</title>
+
+<!-- Google Fonts: Arvo (Global Admin & Public) + JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Chart.js for Interactive SaaS Analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Base Admin Stylesheet & Extensions -->
+<link rel="stylesheet" href="{% block stylesheet %}{% static 'admin/css/base.css' %}{% endblock %}">
+{% block extrastyle %}{% endblock %}
+
+<!-- Modern SaaS Admin Stylesheet -->
+<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+{% block extrahead %}{% endblock %}
+
+<script>
+  // Apply theme before DOM rendering to eliminate light/dark flash
+  (function() {
+    try {
+      const savedTheme = localStorage.getItem('career_portal_admin_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    } catch(e) {}
+  })();
+</script>
+</head>
+
+<body class="{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now 'Z' %}">
+
+<!-- Mobile Sidebar Backdrop -->
+<div class="saas-sidebar-backdrop" id="glass-backdrop" onclick="toggleGlassSidebar(false)"></div>
+
+<div class="saas-admin-layout" id="glass-app-root">
+
+    <!-- ======================================================================
+         MODERN COLLAPSIBLE SAAS SIDEBAR
+         ====================================================================== -->
+    <aside class="saas-sidebar" id="glass-sidebar">
+        <!-- Brand Header -->
+        <div class="saas-sidebar-brand">
+            <a href="{% url 'admin:index' %}" class="brand-link" title="Career Portal SaaS Admin">
+                <div class="brand-logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text-block">
+                    <span class="brand-title">CAREER PORTAL</span>
+                    <span class="brand-badge">SaaS Control</span>
+                </div>
+            </a>
+            <button type="button" class="sidebar-collapse-btn" id="sidebar-pin-btn" onclick="toggleSidebarCollapse()" title="Collapse / Expand Sidebar" aria-label="Toggle sidebar collapse">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Sidebar Navigation Groups (Exact 10 Required Items) -->
+        <nav class="saas-sidebar-nav" aria-label="Admin Navigation">
+            <div class="nav-group">
+                <div class="nav-section-label">CORE PLATFORM</div>
+                
+                <!-- 1. Dashboard -->
+                <a href="{% url 'admin:index' %}" class="saas-nav-item {% if request.path == '/portal-admin/' or request.path == '/my-secure-admin/' %}active{% endif %}" title="Dashboard">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Dashboard</span>
+                    <span class="nav-indicator"></span>
+                </a>
+
+                <!-- 2. Courses Management -->
+                <div class="nav-item-wrapper">
+                    <a href="{% url 'admin:courses_course_changelist' %}" class="saas-nav-item {% if '/courses/course/' in request.path %}active{% endif %}" title="Courses Management">
+                        <span class="nav-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Courses Management</span>
+                        <span class="nav-indicator"></span>
+                    </a>
+                    <a href="{% url 'admin:courses_course_add' %}" class="nav-quick-add" title="Add New Course">+</a>
+                </div>
+
+                <!-- 3. Jobs Management -->
+                <div class="nav-item-wrapper">
+                    <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-nav-item {% if '/jobs/job/' in request.path %}active{% endif %}" title="Jobs Management">
+                        <span class="nav-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Jobs Management</span>
+                        <span class="nav-indicator"></span>
+                    </a>
+                    <a href="{% url 'admin:jobs_job_add' %}" class="nav-quick-add" title="Post New Job">+</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-section-label">PEOPLE &amp; COMMUNITY</div>
+
+                <!-- 4. Users / Students -->
+                <div class="nav-item-wrapper">
+                    <a href="{% url 'admin:auth_user_changelist' %}" class="saas-nav-item {% if '/auth/user/' in request.path %}active{% endif %}" title="Users / Students">
+                        <span class="nav-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Users / Students</span>
+                        <span class="nav-indicator"></span>
+                    </a>
+                    <a href="{% url 'admin:auth_user_add' %}" class="nav-quick-add" title="Invite / Register User">+</a>
+                </div>
+
+                <!-- 5. Instructors / Employers -->
+                <div class="nav-item-wrapper">
+                    <a href="{% url 'admin:companies_company_changelist' %}" class="saas-nav-item {% if '/companies/company/' in request.path %}active{% endif %}" title="Instructors &amp; Partners">
+                        <span class="nav-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Instructors</span>
+                        <span class="nav-indicator"></span>
+                    </a>
+                    <a href="{% url 'admin:companies_company_add' %}" class="nav-quick-add" title="Add Instructor / Partner">+</a>
+                </div>
+
+                <!-- 6. Career Resources -->
+                <div class="nav-item-wrapper">
+                    <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="saas-nav-item {% if '/articles/careerarticle/' in request.path %}active{% endif %}" title="Career Resources">
+                        <span class="nav-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Career Resources</span>
+                        <span class="nav-indicator"></span>
+                    </a>
+                    <a href="{% url 'admin:articles_careerarticle_add' %}" class="nav-quick-add" title="Add Resource Guide">+</a>
+                </div>
+            </div>
+
+            <div class="nav-group">
+                <div class="nav-section-label">OPERATIONS &amp; INSIGHTS</div>
+
+                <!-- 7. Applications & Opportunity Requests -->
+                <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="saas-nav-item {% if '/core/courseinternshiprequest/' in request.path %}active{% endif %}" title="Candidate Applications &amp; Opportunity Requests">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Applications</span>
+                    <span class="nav-badge-pill green">Verified</span>
+                </a>
+
+                <!-- 8. Analytics -->
+                <a href="{% url 'admin:index' %}#analytics-section" class="saas-nav-item" title="Analytics &amp; Metrics">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Analytics</span>
+                    <span class="nav-badge-pill">Live</span>
+                </a>
+
+                <!-- 9. Messages / Notifications -->
+                <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="saas-nav-item {% if '/core/courseinternshiprequest/' in request.path %}active{% endif %}" title="Messages &amp; Opportunity Requests">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Messages / Notifications</span>
+                    <span class="nav-badge-pill" style="background: rgba(99, 102, 241, 0.15); color: var(--saas-primary);">Inbox</span>
+                </a>
+
+                <!-- 10. Settings -->
+                <a href="{% url 'admin:password_change' %}" class="saas-nav-item {% if '/password_change/' in request.path %}active{% endif %}" title="System &amp; Security Settings">
+                    <span class="nav-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </span>
+                    <span class="nav-label">Settings</span>
+                    <span class="nav-indicator"></span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Sidebar User Card & Actions -->
+        <div class="saas-sidebar-footer">
+            <div class="sidebar-user-card">
+                <div class="user-avatar-circle">
+                    {{ user.username|make_list|first|upper|default:"A" }}
+                </div>
+                <div class="user-info-meta">
+                    <span class="user-display-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="user-role-tag">
+                        {% if user.is_superuser %}Super Admin{% elif user.is_staff %}Staff Manager{% else %}User{% endif %}
+                    </span>
+                </div>
+                <div class="user-actions-row">
+                    <button type="button" class="theme-toggle-btn" onclick="toggleGlassTheme()" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+                        <span class="theme-icon-light">☀️</span>
+                        <span class="theme-icon-dark">🌙</span>
+                    </button>
+                    <form method="post" action="{% url 'admin:logout' %}" class="sidebar-logout-form" id="admin-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="user-logout-btn" title="Sign out of Admin" aria-label="Sign out">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN CONTENT AREA & TOP SAAS HEADER
+         ====================================================================== -->
+    <div class="saas-main-wrapper" id="glass-main-area">
+
+        <!-- Top Header Bar (Sticky 64px with Global Search, Notifications & Profile) -->
+        <header class="saas-top-header">
+            <div class="header-left-col">
+                <button type="button" class="mobile-hamburger-btn" onclick="toggleGlassSidebar(true)" title="Open Menu" aria-label="Open mobile navigation menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="header-right-col">
+                <!-- Global Command Palette Search (Cmd+K / Ctrl+K) -->
+                <button type="button" class="saas-cmd-trigger-btn" id="saas-cmd-trigger" title="Global search &amp; shortcuts (Ctrl+K)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>Global Search...</span>
+                    <span class="saas-kbd">⌘K</span>
+                </button>
+
+                <!-- Notifications Dropdown Button -->
+                <div class="saas-dropdown-wrap" id="notifications-dropdown-wrap">
+                    <button type="button" class="saas-header-icon-btn" id="notifications-bell-btn" title="View notifications" aria-label="Notifications" onclick="toggleNotificationsMenu(event)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="notification-badge-dot"></span>
+                    </button>
+                    <!-- Notifications Dropdown Panel -->
+                    <div class="saas-header-dropdown notifications-menu" id="notifications-menu-panel">
+                        <div class="dropdown-header">
+                            <div class="flex-between">
+                                <span class="dropdown-title">Notifications</span>
+                                <span class="saas-pill pill-indigo" style="font-size: 11px;">3 New</span>
+                            </div>
+                        </div>
+                        <div class="notifications-list">
+                            <a href="{% url 'admin:index' %}#applications-section" class="notif-item unread">
+                                <span class="notif-icon bg-indigo">👥</span>
+                                <div class="notif-content">
+                                    <div class="notif-title">Candidate Traffic Update</div>
+                                    <div class="notif-text">Active applicant clicks indexed across open job roles.</div>
+                                    <span class="notif-time">10 min ago</span>
+                                </div>
+                            </a>
+                            <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="notif-item unread">
+                                <span class="notif-icon bg-emerald">🎓</span>
+                                <div class="notif-content">
+                                    <div class="notif-title">Course Request Pending</div>
+                                    <div class="notif-text">Visitor requested "FastAPI Microservices" course.</div>
+                                    <span class="notif-time">45 min ago</span>
+                                </div>
+                            </a>
+                            <a href="{% url 'admin:jobs_job_changelist' %}" class="notif-item">
+                                <span class="notif-icon bg-purple">💼</span>
+                                <div class="notif-content">
+                                    <div class="notif-title">Job Listing Expiring</div>
+                                    <div class="notif-text">Frontend Engineer position expires tomorrow.</div>
+                                    <span class="notif-time">2 hours ago</span>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="dropdown-footer">
+                            <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="dropdown-link-all">View All Activity &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Switcher Pill -->
+                <button type="button" class="saas-theme-pill" onclick="toggleGlassTheme()" title="Switch Light / Dark Theme">
+                    <span class="theme-icon-light">☀️ Light</span>
+                    <span class="theme-icon-dark">🌙 Dark</span>
+                </button>
+
+                <!-- Profile Dropdown -->
+                <div class="saas-dropdown-wrap" id="profile-dropdown-wrap">
+                    <button type="button" class="saas-profile-header-btn" id="profile-dropdown-btn" onclick="toggleProfileMenu(event)" aria-label="Open profile menu">
+                        <div class="header-avatar-circle">
+                            {{ user.username|make_list|first|upper|default:"A" }}
+                        </div>
+                        <span class="header-user-name">{{ user.get_full_name|default:user.username }}</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <!-- Profile Menu Panel -->
+                    <div class="saas-header-dropdown profile-menu" id="profile-menu-panel">
+                        <div class="profile-menu-header">
+                            <div class="header-avatar-circle large">
+                                {{ user.username|make_list|first|upper|default:"A" }}
+                            </div>
+                            <div class="profile-header-info">
+                                <div class="profile-header-name">{{ user.get_full_name|default:user.username }}</div>
+                                <div class="profile-header-email">{{ user.email|default:"admin@careerhub.io" }}</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'admin:password_change' %}" class="dropdown-item">
+                            <span>🔐</span> <span>Change Password</span>
+                        </a>
+                        <a href="javascript:void(0)" onclick="openSettingsModal()" class="dropdown-item">
+                            <span>⚙️</span> <span>Platform Settings</span>
+                        </a>
+                        <a href="/" target="_blank" class="dropdown-item">
+                            <span>🌐</span> <span>View Live Site</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form method="post" action="{% url 'admin:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item danger-item w-full text-left">
+                                <span>🚪</span> <span>Sign Out</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Portal External Link -->
+                <a href="/" target="_blank" rel="noopener noreferrer" class="saas-live-btn" title="Open live public portal in new tab">
+                    <span>Live Site</span>
+                    <span class="external-arrow">↗</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Toast Notifications Stack -->
+        <div class="saas-toast-container" id="glass-toast-stack">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="saas-toast saas-toast-{{ message.tags|default:'info' }}" role="alert">
+                    <span class="toast-indicator"></span>
+                    <span class="toast-icon">
+                        {% if 'success' in message.tags %}✓
+                        {% elif 'error' in message.tags or 'danger' in message.tags %}⚠️
+                        {% elif 'warning' in message.tags %}⏳
+                        {% else %}ℹ️{% endif %}
+                    </span>
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Close notification">✕</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Main Page Content Surface -->
+        <main class="saas-content-surface" id="content">
+            {% block breadcrumbs %}
+                {% if not is_popup and title %}
+                <nav class="saas-content-breadcrumbs" aria-label="Breadcrumb">
+                    <a href="{% url 'admin:index' %}">Home</a>
+                    <span class="bc-sep">›</span>
+                    <span class="bc-current">{{ title }}</span>
+                </nav>
+                {% endif %}
+            {% endblock %}
+            {% block pretitle %}{% endblock %}
+            {% block content_title %}
+                {% if title and not is_popup %}
+                    <div class="saas-page-title-bar">
+                        <h1 class="saas-page-title">{{ title }}</h1>
+                        {% block object-tools %}{% endblock %}
+                    </div>
+                {% endif %}
+            {% endblock %}
+            {% block content_subtitle %}{% endblock %}
+
+            {% block content %}
+                {{ content }}
+            {% endblock %}
+
+            {% block sidebar %}{% endblock %}
+        </main>
+
+        <!-- SaaS Footer -->
+        <footer class="saas-footer">
+            <div class="footer-copy">
+                Career Opportunities Portal &bull; Enterprise SaaS Control Center &bull; High Reliability Architecture
+            </div>
+            <div class="footer-links">
+                <a href="{% url 'admin:index' %}">Dashboard</a>
+                <a href="/" target="_blank">Live Portal</a>
+                <a href="{% url 'admin:password_change' %}">Security</a>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Overlay for Confirmations -->
+<div class="saas-modal-overlay" id="glass-modal-overlay">
+    <div class="saas-modal-card" id="glass-modal-card">
+        <div class="saas-modal-header">
+            <span class="saas-modal-icon">⚠️</span>
+            <h3 class="saas-modal-title" id="glass-modal-title">Confirm Operation</h3>
+        </div>
+        <div class="saas-modal-body" id="glass-modal-body">
+            Are you sure you want to proceed with this operation?
+        </div>
+        <div class="saas-modal-actions">
+            <button type="button" class="saas-btn-secondary" onclick="closeGlassModal()">Cancel</button>
+            <button type="button" class="saas-btn-danger" id="glass-modal-confirm-btn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================
+     SETTINGS MODAL (Profile, Branding, Notifications, Permissions, Integrations, Security)
+     ====================================================================== -->
+<div class="saas-modal-overlay" id="saas-settings-modal" aria-hidden="true">
+    <div class="saas-modal-card settings-modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="saas-modal-header">
+            <div class="flex items-center gap-2">
+                <span class="saas-modal-icon">⚙️</span>
+                <h3 class="saas-modal-title" id="settings-modal-title">Platform &amp; Admin Settings</h3>
+            </div>
+            <button type="button" class="toast-close" onclick="closeSettingsModal()" aria-label="Close settings">✕</button>
+        </div>
+        <div class="settings-modal-tabs">
+            <button type="button" class="settings-tab-btn active" data-tab="general" onclick="switchSettingsTab('general')">Profile &amp; Account</button>
+            <button type="button" class="settings-tab-btn" data-tab="branding" onclick="switchSettingsTab('branding')">Branding</button>
+            <button type="button" class="settings-tab-btn" data-tab="notifications" onclick="switchSettingsTab('notifications')">Notifications</button>
+            <button type="button" class="settings-tab-btn" data-tab="security" onclick="switchSettingsTab('security')">Security</button>
+        </div>
+        <div class="saas-modal-body settings-tab-content" id="tab-content-general">
+            <div class="settings-field-group">
+                <label class="saas-input-label">Admin Username</label>
+                <input type="text" class="saas-input readonly" value="{{ user.username }}" readonly>
+            </div>
+            <div class="settings-field-group">
+                <label class="saas-input-label">Admin Email</label>
+                <input type="email" class="saas-input" value="{{ user.email|default:'admin@careerhub.io' }}">
+            </div>
+            <div class="settings-field-group">
+                <label class="saas-input-label">Role</label>
+                <input type="text" class="saas-input readonly" value="{% if user.is_superuser %}Super Administrator{% else %}Staff Administrator{% endif %}" readonly>
+            </div>
+        </div>
+        <div class="saas-modal-body settings-tab-content hidden" id="tab-content-branding">
+            <div class="settings-field-group">
+                <label class="saas-input-label">Platform Name</label>
+                <input type="text" class="saas-input" value="CareerHub">
+            </div>
+            <div class="settings-field-group">
+                <label class="saas-input-label">Primary Brand Color</label>
+                <input type="color" class="saas-color-input" value="#4f46e5">
+            </div>
+        </div>
+        <div class="saas-modal-body settings-tab-content hidden" id="tab-content-notifications">
+            <div class="settings-toggle-row">
+                <div>
+                    <strong class="text-sm">Candidate Application Alerts</strong>
+                    <p class="text-xs text-muted">Receive instant notifications when candidates apply for roles</p>
+                </div>
+                <input type="checkbox" checked class="saas-switch">
+            </div>
+            <div class="settings-toggle-row mt-3">
+                <div>
+                    <strong class="text-sm">Community Course Requests</strong>
+                    <p class="text-xs text-muted">Receive alerts when visitors request new courses or internships</p>
+                </div>
+                <input type="checkbox" checked class="saas-switch">
+            </div>
+        </div>
+        <div class="saas-modal-body settings-tab-content hidden" id="tab-content-security">
+            <p class="text-sm mb-4">Manage access tokens, sessions, and authentication security.</p>
+            <a href="{% url 'admin:password_change' %}" class="saas-btn-sm-primary" style="display: inline-block; text-decoration: none;">
+                Change Administrator Password &rarr;
+            </a>
+        </div>
+        <div class="saas-modal-actions">
+            <button type="button" class="saas-btn-secondary" onclick="closeSettingsModal()">Close</button>
+            <button type="button" class="saas-btn-primary" onclick="saveSettingsMock()">Save Preferences</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================
+     COMMAND PALETTE MODAL (Cmd+K / Ctrl+K)
+     ====================================================================== -->
+<div class="saas-command-palette-overlay" id="saas-command-palette-overlay" aria-hidden="true">
+    <div class="saas-command-palette-card" role="dialog" aria-modal="true" aria-label="Command Palette">
+        <div class="cmd-search-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--saas-primary);">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="cmd-search-input" placeholder="Type a command or search (e.g., 'Course', 'Job', 'Settings')..." autocomplete="off">
+            <button type="button" class="saas-kbd" id="cmd-close-btn" style="cursor: pointer;">ESC</button>
+        </div>
+
+        <div class="cmd-items-list" id="cmd-items-list">
+            <div class="cmd-group-label">QUICK ACTIONS</div>
+            <a href="{% url 'admin:courses_course_add' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>✨</span>
+                    <span>Upload New Educational Course</span>
+                </div>
+                <span class="saas-kbd">Course</span>
+            </a>
+            <a href="{% url 'admin:jobs_job_add' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>💼</span>
+                    <span>Post a New Job Opening</span>
+                </div>
+                <span class="saas-kbd">Job</span>
+            </a>
+            <a href="{% url 'admin:articles_careerarticle_add' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>📖</span>
+                    <span>Create Career Resource Guide</span>
+                </div>
+                <span class="saas-kbd">Article</span>
+            </a>
+            <a href="{% url 'admin:auth_user_add' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>👥</span>
+                    <span>Register New Portal User / Staff</span>
+                </div>
+                <span class="saas-kbd">User</span>
+            </a>
+
+            <div class="cmd-group-label">NAVIGATION &amp; VIEWS</div>
+            <a href="{% url 'admin:index' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>📊</span>
+                    <span>Dashboard &amp; Recruitment Metrics</span>
+                </div>
+                <span class="saas-kbd">Dash</span>
+            </a>
+            <a href="{% url 'admin:index' %}#applications-section" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>🎯</span>
+                    <span>Candidate Applications &amp; Traffic</span>
+                </div>
+                <span class="saas-kbd">Apps</span>
+            </a>
+            <a href="{% url 'admin:courses_course_changelist' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>📚</span>
+                    <span>Courses Management</span>
+                </div>
+                <span class="saas-kbd">List</span>
+            </a>
+            <a href="{% url 'admin:jobs_job_changelist' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>💼</span>
+                    <span>Jobs Management</span>
+                </div>
+                <span class="saas-kbd">List</span>
+            </a>
+
+            <div class="cmd-group-label">SYSTEM &amp; PLATFORM</div>
+            <a href="{% url 'admin:password_change' %}" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>⚙️</span>
+                    <span>Security &amp; Password Settings</span>
+                </div>
+                <span class="saas-kbd">Config</span>
+            </a>
+            <a href="/" target="_blank" class="cmd-item">
+                <div class="cmd-item-left">
+                    <span>🌐</span>
+                    <span>Open Public Career Portal</span>
+                </div>
+                <span class="saas-kbd">Site ↗</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- SaaS Admin Interactivity Controller -->
+<script src="{% static 'admin/js/glass_admin.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

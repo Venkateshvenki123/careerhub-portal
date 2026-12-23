@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static portal_tags %}
+
+{% block meta_title %}Opportunity Index | Verified Tech Jobs — career/hub{% endblock %}
+{% block meta_description %}Work that moves you. Explore verified engineering, design, QA, Cloud, and data roles with direct employer links on career/hub.{% endblock %}
+{% block og_title %}Opportunity Index | Verified Tech Jobs — career/hub{% endblock %}
+{% block og_description %}Explore verified tech career opportunities and direct employer pipelines.{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+{{ jobs_payload|json_script:"careerhub-jobs-data" }}
+
+<div id="jobs-index-root" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">[ OPPORTUNITY INDEX / 2026 ]</p>
+    <h1 class="mt-4 text-4xl font-bold text-white">Work that <span class="text-[#CCFF00]">moves you.</span></h1>
+    <p class="mt-2 text-sm text-[#A1A1AA]">Good work starts with a good fit. Explore opportunities, then find the path that feels like yours.</p>
+
+    <form method="get" action="{% url 'jobs:job_list' %}" class="mt-6 flex flex-wrap gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search roles..." class="rounded-lg border border-[#1F1F26] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+      <select name="category" class="rounded-lg border border-[#1F1F26] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+        <option value="">All roles</option>
+        {% for category in categories %}
+        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="rounded-md bg-[#CCFF00] px-4 py-2 text-xs font-bold text-[#050505]">Filter</button>
+    </form>
+
+    <div class="mt-8 space-y-3">
+      {% for job in jobs %}
+      <article class="rounded-lg border border-[#1F1F26] bg-[#0B0B0E] p-4">
+        <p class="font-mono text-xs text-[#71717A]">{{ job.company.name }} / {{ job.get_work_mode_display }}</p>
+        <h2 class="mt-1 text-base font-bold text-white">
+          <a href="{% url 'jobs:job_detail' job.slug %}">{{ job.title }}</a>
+        </h2>
+        <p class="text-xs text-[#A1A1AA]">{{ job.get_job_type_display }} &middot; {{ job.get_experience_level_display }}</p>
+      </article>
+      {% empty %}
+      <div class="rounded-xl border border-[#1F1F26] bg-[#0B0B0E] p-8 text-center">
+        <h3>No matching jobs found</h3>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if jobs.has_other_pages %}
+    <nav class="mt-6 flex items-center justify-between text-xs text-[#A1A1AA]" aria-label="Job results pagination">
+      <div>{% if jobs.has_previous %}<a href="?{% url_replace page=jobs.previous_page_number %}">&larr; Previous Page</a>{% endif %}</div>
+      <div>Page {{ jobs.number }} of {{ jobs.paginator.num_pages }}</div>
+      <div>{% if jobs.has_next %}<a href="?{% url_replace page=jobs.next_page_number %}">Next Page &rarr;</a>{% endif %}</div>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_jobs.js' %}"></script>
+{% endblock %}

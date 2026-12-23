@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load static portal_tags %}
+
+{% block meta_title %}{% if query %}Search Results for "{{ query }}"{% else %}Search Opportunities &amp; Learning Paths{% endif %} | career/hub{% endblock %}
+{% block meta_description %}Search verified jobs, internships, online courses, and career roadmaps in one unified ecosystem.{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block content %}
+<header class="border-b border-[#1F1F26] bg-[#050505] py-12">
+    <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <nav class="flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#71717A]" aria-label="Breadcrumb">
+            <a href="/" class="hover:text-white transition">Home</a>
+            <span>/</span>
+            <span class="text-[#CCFF00]">Search</span>
+        </nav>
+
+        <h1 class="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            {% if query %}
+            Results for <span class="text-[#CCFF00]">“{{ query }}”</span>
+            {% else %}
+            Find Your Next <span class="text-[#CCFF00]">Career Leap</span>
+            {% endif %}
+        </h1>
+        <p class="mt-2.5 text-xs sm:text-sm text-[#A1A1AA] max-w-xl mx-auto leading-relaxed">
+            {% if query %}
+            Discovered <strong class="font-bold text-white tabular-nums">{{ total_results }}</strong> verified match{{ total_results|pluralize:"es" }} across all tracks.
+            {% else %}
+            Search across software jobs, verified internships, curated courses, and interview preparation guides.
+            {% endif %}
+        </p>
+
+        <form action="{% url 'global_search' %}" method="get" role="search" class="mt-6 flex flex-col sm:flex-row items-center gap-2 max-w-xl mx-auto rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-2">
+            <label for="global-search-query" class="sr-only">Search jobs, internships, courses, and guides</label>
+            <div class="relative w-full flex items-center">
+                <svg class="absolute left-3.5 h-4 w-4 text-[#71717A]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input id="global-search-query" type="search" name="q" value="{{ query }}" placeholder="Search by role, skill (e.g. Python, AWS, QA), company..." class="w-full bg-transparent py-2 pl-10 pr-3 text-xs sm:text-sm text-white placeholder:text-[#71717A] focus:outline-none">
+            </div>
+            <button type="submit" class="w-full sm:w-auto flex-shrink-0 rounded-xl bg-[#CCFF00] px-6 py-2.5 text-xs font-bold text-[#050505] transition hover:brightness-105">
+                Search
+            </button>
+        </form>
+    </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    {% if query %}
+    <nav class="mb-8 flex flex-wrap items-center gap-2 border-b border-[#1F1F26] pb-4" aria-label="Search result categories">
+        <a href="?q={{ query|urlencode }}&amp;tab=all" {% if active_tab == "all" %}aria-current="page"{% endif %} class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition {% if active_tab == 'all' %}bg-[#CCFF00] text-[#050505]{% else %}border border-[#1F1F26] bg-[#0B0B0E] text-[#A1A1AA] hover:text-white{% endif %}">
+            <span>All Results</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {% if active_tab == 'all' %}bg-[#050505]/15 text-[#050505]{% else %}bg-[#141418] text-white{% endif %}">{{ total_results }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&amp;tab=jobs" {% if active_tab == "jobs" %}aria-current="page"{% endif %} class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition {% if active_tab == 'jobs' %}bg-[#CCFF00] text-[#050505]{% else %}border border-[#1F1F26] bg-[#0B0B0E] text-[#A1A1AA] hover:text-white{% endif %}">
+            <span>Jobs</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {% if active_tab == 'jobs' %}bg-[#050505]/15 text-[#050505]{% else %}bg-[#141418] text-white{% endif %}">{{ counts.jobs }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&amp;tab=internships" {% if active_tab == "internships" %}aria-current="page"{% endif %} class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition {% if active_tab == 'internships' %}bg-[#CCFF00] text-[#050505]{% else %}border border-[#1F1F26] bg-[#0B0B0E] text-[#A1A1AA] hover:text-white{% endif %}">
+            <span>Internships</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {% if active_tab == 'internships' %}bg-[#050505]/15 text-[#050505]{% else %}bg-[#141418] text-white{% endif %}">{{ counts.internships }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&amp;tab=courses" {% if active_tab == "courses" %}aria-current="page"{% endif %} class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition {% if active_tab == 'courses' %}bg-[#CCFF00] text-[#050505]{% else %}border border-[#1F1F26] bg-[#0B0B0E] text-[#A1A1AA] hover:text-white{% endif %}">
+            <span>Courses</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {% if active_tab == 'courses' %}bg-[#050505]/15 text-[#050505]{% else %}bg-[#141418] text-white{% endif %}">{{ counts.courses }}</span>
+        </a>
+        <a href="?q={{ query|urlencode }}&amp;tab=guides" {% if active_tab == "guides" %}aria-current="page"{% endif %} class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition {% if active_tab == 'guides' %}bg-[#CCFF00] text-[#050505]{% else %}border border-[#1F1F26] bg-[#0B0B0E] text-[#A1A1AA] hover:text-white{% endif %}">
+            <span>Guides &amp; Roadmaps</span>
+            <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums {% if active_tab == 'guides' %}bg-[#050505]/15 text-[#050505]{% else %}bg-[#141418] text-white{% endif %}">{{ counts.guides }}</span>
+        </a>
+    </nav>
+    {% endif %}
+
+    {% if not query %}
+    <div class="mx-auto max-w-xl rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#1F1F26] bg-[#121218] text-[#CCFF00]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
+            </svg>
+        </div>
+        <h2 class="mt-4 text-xl font-bold tracking-tight text-white">Explore across all tracks</h2>
+        <p class="mt-2 text-xs text-[#A1A1AA] max-w-sm mx-auto leading-relaxed">
+            Search by technology (e.g., Python, Docker, AWS, React) to discover live openings, paid internships, accredited courses, and career playbooks.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+            <span class="text-xs font-semibold text-[#71717A] self-center mr-1">Popular:</span>
+            <a href="?q=Python" class="rounded-lg border border-[#1F1F26] bg-[#121218] px-2.5 py-1 text-xs font-medium text-[#D4D4D8] hover:border-[#CCFF00]/50 hover:text-[#CCFF00] transition">Python</a>
+            <a href="?q=Frontend" class="rounded-lg border border-[#1F1F26] bg-[#121218] px-2.5 py-1 text-xs font-medium text-[#D4D4D8] hover:border-[#CCFF00]/50 hover:text-[#CCFF00] transition">Frontend</a>
+            <a href="?q=DevOps" class="rounded-lg border border-[#1F1F26] bg-[#121218] px-2.5 py-1 text-xs font-medium text-[#D4D4D8] hover:border-[#CCFF00]/50 hover:text-[#CCFF00] transition">DevOps</a>
+            <a href="?q=Cloud" class="rounded-lg border border-[#1F1F26] bg-[#121218] px-2.5 py-1 text-xs font-medium text-[#D4D4D8] hover:border-[#CCFF00]/50 hover:text-[#CCFF00] transition">Cloud</a>
+        </div>
+    </div>
+    {% elif total_results == 0 %}
+    <div class="mx-auto max-w-xl rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#1F1F26] bg-[#121218] text-[#A1A1AA]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
+            </svg>
+        </div>
+        <h2 class="mt-4 text-xl font-bold tracking-tight text-white">No results found for “{{ query }}”</h2>
+        <p class="mt-2 text-xs text-[#A1A1AA] max-w-sm mx-auto leading-relaxed">
+            We couldn't find exact matches across our listings. Try checking your spelling or searching for a broader technology name.
+        </p>
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+            <a href="{% url 'jobs:job_list' %}" class="w-full sm:w-auto rounded-xl bg-[#CCFF00] px-5 py-2.5 text-xs font-bold text-[#050505]">Browse All Jobs</a>
+            <a href="{% url 'courses:course_list' %}" class="w-full sm:w-auto rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-white hover:border-white/25">Browse Courses</a>
+            <a href="{% url 'core:request_opportunity' %}" class="w-full sm:w-auto rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-[#CCFF00] hover:border-[#CCFF00]/50">Request New Topic</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="space-y-12">
+        {% if active_tab == "all" or active_tab == "jobs" %}
+            {% if jobs %}
+            <section aria-labelledby="search-jobs" class="space-y-5">
+                <div class="flex items-center justify-between border-b border-[#1F1F26] pb-3.5">
+                    <h2 id="search-jobs" class="text-lg font-bold tracking-tight text-white">
+                        Jobs <span class="ml-1.5 rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 text-xs font-bold text-[#CCFF00] tabular-nums">{{ counts.jobs }}</span>
+                    </h2>
+                    <a href="{% url 'jobs:job_list' %}?q={{ query|urlencode }}" class="text-xs font-bold text-[#CCFF00] hover:underline">View all matching jobs &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {% for job in jobs %}
+                        {% include "components/_job_card.html" with job=job %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% elif active_tab == "jobs" %}
+            <div class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+                <p class="text-xs text-[#A1A1AA]">No matching jobs found for “{{ query }}”.</p>
+                <a href="{% url 'jobs:job_list' %}" class="mt-3 inline-block text-xs font-bold text-[#CCFF00] underline">View all available jobs &rarr;</a>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "internships" %}
+            {% if internships %}
+            <section aria-labelledby="search-internships" class="space-y-5">
+                <div class="flex items-center justify-between border-b border-[#1F1F26] pb-3.5">
+                    <h2 id="search-internships" class="text-lg font-bold tracking-tight text-white">
+                        Internships <span class="ml-1.5 rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 text-xs font-bold text-[#CCFF00] tabular-nums">{{ counts.internships }}</span>
+                    </h2>
+                    <a href="{% url 'internships:internship_list' %}?q={{ query|urlencode }}" class="text-xs font-bold text-[#CCFF00] hover:underline">View all matching internships &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {% for internship in internships %}
+                        {% include "components/_internship_card.html" with internship=internship %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% elif active_tab == "internships" %}
+            <div class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+                <p class="text-xs text-[#A1A1AA]">No matching internships found for “{{ query }}”.</p>
+                <a href="{% url 'internships:internship_list' %}" class="mt-3 inline-block text-xs font-bold text-[#CCFF00] underline">View all available internships &rarr;</a>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "courses" %}
+            {% if courses %}
+            <section aria-labelledby="search-courses" class="space-y-5">
+                <div class="flex items-center justify-between border-b border-[#1F1F26] pb-3.5">
+                    <h2 id="search-courses" class="text-lg font-bold tracking-tight text-white">
+                        Courses <span class="ml-1.5 rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 text-xs font-bold text-[#CCFF00] tabular-nums">{{ counts.courses }}</span>
+                    </h2>
+                    <a href="{% url 'courses:course_list' %}?q={{ query|urlencode }}" class="text-xs font-bold text-[#CCFF00] hover:underline">View all matching courses &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {% for course in courses %}
+                        {% include "components/_course_card.html" with course=course %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% elif active_tab == "courses" %}
+            <div class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+                <p class="text-xs text-[#A1A1AA]">No matching courses found for “{{ query }}”.</p>
+                <a href="{% url 'courses:course_list' %}" class="mt-3 inline-block text-xs font-bold text-[#CCFF00] underline">View all available courses &rarr;</a>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "guides" %}
+            {% if resources %}
+            <section aria-labelledby="search-guides" class="space-y-5">
+                <div class="flex items-center justify-between border-b border-[#1F1F26] pb-3.5">
+                    <h2 id="search-guides" class="text-lg font-bold tracking-tight text-white">
+                        Guides &amp; Roadmaps <span class="ml-1.5 rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-2 py-0.5 text-xs font-bold text-[#CCFF00] tabular-nums">{{ counts.guides }}</span>
+                    </h2>
+                    <a href="{% url 'resources:hub' %}" class="text-xs font-bold text-[#CCFF00] hover:underline">View all guides &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {% for article in resources %}
+                        {% include "components/_article_card.html" with article=article %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% elif active_tab == "guides" %}
+            <div class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center">
+                <p class="text-xs text-[#A1A1AA]">No matching guides found for “{{ query }}”.</p>
+                <a href="{% url 'resources:hub' %}" class="mt-3 inline-block text-xs font-bold text-[#CCFF00] underline">Browse all career resources &rarr;</a>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

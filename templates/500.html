@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Alert (500) | career/hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Arvo', Georgia, serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .error-card {
+    width: 100%;
+    max-width: 560px;
+    background: #0B0B0E;
+    border: 1px solid #1F1F26;
+    border-radius: 18px;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  .error-badge {
+    display: inline-block;
+    border-radius: 999px;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+    background: rgba(204, 255, 0, 0.08);
+    color: #CCFF00;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .error-code {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    color: #CCFF00;
+    margin-bottom: 12px;
+  }
+  .error-title {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .error-desc {
+    margin: 0 0 28px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #A1A1AA;
+  }
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid #1F1F26;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary {
+    background: #CCFF00;
+    color: #050505;
+    border-color: #CCFF00;
+  }
+  .btn-secondary {
+    background: #141418;
+    color: #D4D4D8;
+  }
+  .btn-secondary:hover {
+    border-color: #3F3F46;
+    color: #ffffff;
+  }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+</style>
+</head>
+<body>
+<div class="error-card">
+    <div class="error-badge">Application Alert</div>
+    <div class="error-code">500</div>
+    <h1 class="error-title">Server Error Encountered</h1>
+    <p class="error-desc">
+        We encountered an issue processing your request. The interface has protected your session. Use the navigation controls below to safely return to your workspace or sign out.
+    </p>
+    <div class="action-buttons">
+        <button type="button" class="btn btn-primary" onclick="window.history.back()">
+            &larr; Back to Previous Page
+        </button>
+        <a href="/portal-admin/courses/course/" class="btn btn-secondary">
+            Manage Courses
+        </a>
+        <a href="/portal-admin/" class="btn btn-secondary">
+            Dashboard
+        </a>
+        <form method="post" action="/portal-admin/logout/" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+                Sign Out
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

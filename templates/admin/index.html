@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+{% load i18n static portal_tags %}
+<html lang="{{ LANGUAGE_CODE|default:'en-us' }}" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal | career/hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body {
+    background-color: #050505 !important;
+    color: #ffffff !important;
+    font-family: 'Arvo', Georgia, serif !important;
+    margin: 0;
+  }
+</style>
+</head>
+<body class="min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]">
+{% get_admin_dashboard_stats as stats %}
+
+<div
+  id="admin-portal-root"
+  data-csrf-token="{{ csrf_token }}"
+  data-admin-base="{% url 'admin:index' %}"
+  data-logout-url="{% url 'admin_safe_logout' %}"
+  data-username="{{ user.get_full_name|default:user.username }}"
+  data-user-email="{{ user.email|default:'' }}"
+  class="min-h-screen bg-[#050505] text-white"
+>
+  <!-- Semantic SSR Fallback Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-6xl px-6 py-12">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">ADMIN PORTAL / CAREERHUB</p>
+    <h1 class="mt-2 text-3xl font-bold text-white">Portal Control Center</h1>
+    <p class="mt-1 text-xs text-[#A1A1AA]">Free Course &amp; Internship Requests</p>
+    <div class="mt-6 space-y-2">
+      {% for req in stats.latest_requests %}
+      <div class="rounded-xl border border-[#1F1F26] bg-[#0B0B0E] p-4 text-xs">
+        <strong class="text-white">{{ req.title }}</strong> &mdash; <span class="text-[#A1A1AA]">{{ req.full_name }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script defer src="{% static 'js/careerhub_admin.js' %}"></script>
+</body>
+</html>

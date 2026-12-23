@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static portal_tags %}
+
+{% block meta_title %}Explore Courses | Verified Tech Courses &amp; Certifications — career/hub{% endblock %}
+{% block meta_description %}Learn something wonderful. Build skills for the future you have in mind with curated tech courses and verified certifications.{% endblock %}
+{% block og_title %}Explore Courses | Verified Tech Courses — career/hub{% endblock %}
+{% block og_description %}Curated courses in design, data analytics, full-stack development, and cloud systems.{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+{{ courses_payload|json_script:"careerhub-courses-data" }}
+
+<div id="courses-index-root" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">EXPLORE COURSES</p>
+    <h1 class="mt-4 text-4xl font-bold text-white">Learn something wonderful.</h1>
+    <p class="mt-2 text-sm text-[#A1A1AA]">Verified Tech Courses &amp; Certifications — build skills for the future you have in mind.</p>
+
+    <form method="get" action="{% url 'courses:course_list' %}" class="mt-6 flex flex-wrap gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search courses..." class="rounded-xl border border-[#1F1F28] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+      <select name="category" class="rounded-xl border border-[#1F1F28] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="rounded-full bg-[#CCFF00] px-4 py-2 text-xs font-bold text-[#050505]">Filter</button>
+    </form>
+
+    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {% for course in courses %}
+      <article class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-5">
+        <span class="font-mono text-[10px] uppercase text-[#71717A]">{{ course.category.name }}</span>
+        <h2 class="mt-2 text-base font-bold text-white">
+          <a href="{% url 'courses:course_detail' course.slug %}">{{ course.title }}</a>
+        </h2>
+        <p class="mt-2 text-xs text-[#A1A1AA]">{{ course.duration }} &middot; {{ course.get_level_display }}</p>
+      </article>
+      {% empty %}
+      <div class="col-span-full rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-8 text-center">
+        <h3>No matching courses found</h3>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if courses.has_other_pages %}
+    <nav class="mt-6 flex items-center justify-between text-xs text-[#A1A1AA]" aria-label="Course pages">
+      <div>{% if courses.has_previous %}<a href="?{% url_replace page=courses.previous_page_number %}">&larr; Previous Page</a>{% endif %}</div>
+      <div>Page {{ courses.number }} of {{ courses.paginator.num_pages }}</div>
+      <div>{% if courses.has_next %}<a href="?{% url_replace page=courses.next_page_number %}">Next Page &rarr;</a>{% endif %}</div>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_courses.js' %}"></script>
+{% endblock %}

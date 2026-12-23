@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static portal_tags %}
+
+{% block meta_title %}Explore Internships | Verified Technical Internships — career/hub{% endblock %}
+{% block meta_description %}Your first step starts here. Explore internships and find room to grow across software engineering, design, QA, cloud, and data roles.{% endblock %}
+{% block og_title %}Explore Internships | Verified Technical Internships — career/hub{% endblock %}
+{% block og_description %}Early-career paid internships with direct company application portals.{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+{{ internships_payload|json_script:"careerhub-internships-data" }}
+
+<div id="internships-index-root" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">EXPLORE INTERNSHIPS</p>
+    <h1 class="mt-4 text-4xl font-bold text-white">Your first step starts here.</h1>
+    <p class="mt-2 text-sm text-[#A1A1AA]">Verified Technical Internships — explore internships and find room to grow.</p>
+
+    <form method="get" action="{% url 'internships:internship_list' %}" class="mt-6 flex flex-wrap gap-2">
+      <input type="search" name="q" value="{{ search_query }}" placeholder="Search internships..." class="rounded-xl border border-[#1F1F28] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+      <select name="category" class="rounded-xl border border-[#1F1F28] bg-[#0B0B0E] px-3 py-2 text-xs text-white">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="rounded-full bg-[#CCFF00] px-4 py-2 text-xs font-bold text-[#050505]">Filter</button>
+    </form>
+
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {% for internship in internships %}
+      <article class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-6">
+        <h2 class="text-base font-bold text-white">
+          <a href="{% url 'internships:internship_detail' internship.slug %}">{{ internship.title }}</a>
+        </h2>
+        <p class="mt-1 text-xs text-[#A1A1AA]">{{ internship.company.name }}</p>
+        <p class="mt-2 text-xs text-[#D4D4D8]">{{ internship.duration }} &middot; {{ internship.get_work_mode_display }} &middot; {{ internship.stipend }}</p>
+      </article>
+      {% empty %}
+      <div class="col-span-full rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-8 text-center">
+        <h3>No matching internships found</h3>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if internships.has_other_pages %}
+    <nav class="mt-6 flex items-center justify-between text-xs text-[#A1A1AA]" aria-label="Internship results pagination">
+      <div>{% if internships.has_previous %}<a href="?{% url_replace page=internships.previous_page_number %}">&larr; Previous Page</a>{% endif %}</div>
+      <div>Page {{ internships.number }} of {{ internships.paginator.num_pages }}</div>
+      <div>{% if internships.has_next %}<a href="?{% url_replace page=internships.next_page_number %}">Next Page &rarr;</a>{% endif %}</div>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_internships.js' %}"></script>
+{% endblock %}
